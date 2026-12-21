@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { addDays, format } from "date-fns";
-import { AGENTS, TOUR_TYPES, generateSlots, saveTour, type Agent, type TourType } from "@/data";
+import { fetchAgents, fetchTourTypes, generateSlots, saveTour, type Agent, type TourType } from "@/data";
 import { TowersHeader } from "@/TowersHeader";
 import "@/towers.css";
 
@@ -15,19 +15,38 @@ export function BookPage() {
   const [slot, setSlot] = useState<Date | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  // Re-read slots after a booking so a taken slot disappears (mock availability).
-  const [version, setVersion] = useState(0);
+  const [saving, setSaving] = useState(false);
 
-  const dates = useMemo(() => Array.from({ length: 14 }, (_, i) => addDays(new Date(), i + 1)), []);
-  const slots = useMemo(
-    () => (type && agent && date ? generateSlots(date, type.durationMins, agent.id) : []),
-    [type, agent, date, version],
-  );
-  useEffect(() => setSlot(null), [agent, date, type]);
+  // Data from Supabase
+  const [tourTypes, setTourTypes] = useState<TourType[]>([]);
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [slots, setSlots] = useState<Date[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
 
-  const confirm = () => {
+  const dates = Array.from({ length: 14 }, (_, i) => addDays(new Date(), i + 1));
+
+  // Load tour types and agents on mount
+  useEffect(() => {
+    fetchTourTypes().then(setTourTypes);
+    fetchAgents().then(setAgents);
+  }, []);
+
+  // Load slots when agent + date + type change
+  const loadSlots = useCallback(async () => {
+    if (!type || !agent || !date) { setSlots([]); return; }
+    setLoadingSlots(true);
+    setSlot(null);
+    const s = await generateSlots(date, type.durationMins, agent.id);
+    setSlots(s);
+    setLoadingSlots(false);
+  }, [type, agent, date]);
+
+  useEffect(() => { loadSlots(); }, [loadSlots]);
+
+  const confirm = async () => {
     if (!type || !agent || !slot) return;
-    saveTour({
+    setSaving(true);
+    await saveTour({
       tourTypeId: type.id,
       agentId: agent.id,
       startISO: slot.toISOString(),
@@ -35,7 +54,7 @@ export function BookPage() {
       name,
       phone,
     });
-    setVersion((v) => v + 1);
+    setSaving(false);
     setStep(4);
   };
 
@@ -63,7 +82,7 @@ export function BookPage() {
             <h1>Choose Your Tour</h1>
             <p className="kt-sub">How would you like to experience Katkoor Towers?</p>
             <div className="kt-grid">
-              {TOUR_TYPES.map((t) => (
+              {tourTypes.map((t) => (
                 <button key={t.id} className={"kt-card" + (type?.id === t.id ? " sel" : "")} onClick={() => { setType(t); setStep(2); }}>
                   <h3>{t.name}</h3>
                   <p>{t.description}</p>
@@ -80,7 +99,7 @@ export function BookPage() {
             <h1 style={{ marginTop: 14 }}>Pick Your Advisor</h1>
             <p className="kt-sub">Then choose a date and an available time.</p>
             <div className="kt-grid">
-              {AGENTS.map((a) => (
+              {agents.map((a) => (
                 <button key={a.id} className={"kt-card" + (agent?.id === a.id ? " sel" : "")} onClick={() => setAgent(a)}>
                   <h3>{a.name}</h3>
                   <p>{a.bio}</p>
@@ -104,7 +123,9 @@ export function BookPage() {
             {agent && date && (
               <>
                 <h2 className="kt-h3">Available Times</h2>
-                {slots.length === 0 ? (
+                {loadingSlots ? (
+                  <p className="kt-sub">Loading availability…</p>
+                ) : slots.length === 0 ? (
                   <p className="kt-sub">No availability this day. Try another date.</p>
                 ) : (
                   <div className="kt-slots">
@@ -142,8 +163,8 @@ export function BookPage() {
                 <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Your phone number" maxLength={20} />
               </label>
             </div>
-            <button className="kt-btn solid" style={{ width: "100%" }} disabled={name.trim().length < 2 || phone.trim().length < 6} onClick={confirm}>
-              Confirm Private Tour
+            <button className="kt-btn solid" style={{ width: "100%" }} disabled={name.trim().length < 2 || phone.trim().length < 6 || saving} onClick={confirm}>
+              {saving ? "Booking…" : "Confirm Private Tour"}
             </button>
           </>
         )}
@@ -160,8 +181,6 @@ export function BookPage() {
             </div>
           </div>
         )}
-
-        <p className="kt-note">Preview only — bookings are saved in this browser, not a database.</p>
       </div>
     </div>
   );
