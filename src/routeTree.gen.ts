@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookRouteImport } from './routes/book'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ResidencesRouteImport } from './routes/residences'
 import { Route as FloorFloorRouteImport } from './routes/floor.$floor'
 import { Route as RoomFloorRoomRouteImport } from './routes/room.$floor.$room'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const BookRoute = BookRouteImport.update({
   id: '/book',
   path: '/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResidencesRoute = ResidencesRouteImport.update({
@@ -44,6 +50,7 @@ const RoomFloorRoomRoute = RoomFloorRoomRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/book': typeof BookRoute
+  '/dashboard': typeof DashboardRoute
   '/residences': typeof ResidencesRoute
   '/floor/$floor': typeof FloorFloorRoute
   '/room/$floor/$room': typeof RoomFloorRoomRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/book': typeof BookRoute
+  '/dashboard': typeof DashboardRoute
   '/residences': typeof ResidencesRoute
   '/floor/$floor': typeof FloorFloorRoute
   '/room/$floor/$room': typeof RoomFloorRoomRoute
@@ -59,6 +67,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/book': typeof BookRoute
+  '/dashboard': typeof DashboardRoute
   '/residences': typeof ResidencesRoute
   '/floor/$floor': typeof FloorFloorRoute
   '/room/$floor/$room': typeof RoomFloorRoomRoute
@@ -66,13 +75,25 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/book' | '/residences' | '/floor/$floor' | '/room/$floor/$room'
+    | '/'
+    | '/book'
+    | '/dashboard'
+    | '/residences'
+    | '/floor/$floor'
+    | '/room/$floor/$room'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/book' | '/residences' | '/floor/$floor' | '/room/$floor/$room'
+  to:
+    | '/'
+    | '/book'
+    | '/dashboard'
+    | '/residences'
+    | '/floor/$floor'
+    | '/room/$floor/$room'
   id:
     | '__root__'
     | '/'
     | '/book'
+    | '/dashboard'
     | '/residences'
     | '/floor/$floor'
     | '/room/$floor/$room'
@@ -81,6 +102,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BookRoute: typeof BookRoute
+  DashboardRoute: typeof DashboardRoute
   ResidencesRoute: typeof ResidencesRoute
   FloorFloorRoute: typeof FloorFloorRoute
   RoomFloorRoomRoute: typeof RoomFloorRoomRoute
@@ -100,6 +122,13 @@ declare module '@tanstack/react-router' {
       path: '/book'
       fullPath: '/book'
       preLoaderRoute: typeof BookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/residences': {
@@ -129,6 +158,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BookRoute: BookRoute,
+  DashboardRoute: DashboardRoute,
   ResidencesRoute: ResidencesRoute,
   FloorFloorRoute: FloorFloorRoute,
   RoomFloorRoomRoute: RoomFloorRoomRoute,

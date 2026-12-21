@@ -27,6 +27,9 @@ export function TowersHeader() {
           <Link to="/residences" className="kt-navlink" activeProps={{ className: "kt-navlink active" }}>
             Residences
           </Link>
+          <Link to="/dashboard" className="kt-navlink" activeProps={{ className: "kt-navlink active" }}>
+            Dashboard
+          </Link>
           {NAV.map((n) => (
             <button key={n.id} className={"kt-navlink" + (open === n.id ? " active" : "")} onClick={() => setOpen(open === n.id ? null : n.id)}>
               {n.label}
