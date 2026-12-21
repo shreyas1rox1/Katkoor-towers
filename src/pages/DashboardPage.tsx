@@ -7,20 +7,21 @@ import "@/towers.css";
 type BookingRow = {
   id: string;
   status: string;
-  start_time: string;
+  starts_at: string;
   created_at: string;
-  leads: { full_name: string; phone: string; email: string | null; source: string | null } | null;
+  leads: { first_name: string; last_name: string | null; phone: string; email: string | null; source: string | null } | null;
   tour_types: { name: string } | null;
   agents: { name: string } | null;
 };
 
 type LeadRow = {
   id: string;
-  full_name: string;
+  first_name: string;
+  last_name: string | null;
   phone: string;
   email: string | null;
   source: string | null;
-  status: string;
+  interest_level: string | null;
   created_at: string;
 };
 
@@ -207,11 +208,11 @@ export function DashboardPage() {
                   <tbody>
                     {bookings.slice(0, 20).map((b) => (
                       <tr key={b.id} style={{ borderBottom: "1px solid rgba(201,169,110,.08)" }}>
-                        <td style={{ padding: "12px 16px" }}>{b.leads?.full_name ?? "—"}</td>
+                        <td style={{ padding: "12px 16px" }}>{b.leads ? `${b.leads.first_name}${b.leads.last_name ? " " + b.leads.last_name : ""}` : "—"}</td>
                         <td style={{ padding: "12px 16px", color: "rgba(245,241,236,.6)" }}>{b.leads?.phone ?? "—"}</td>
                         <td style={{ padding: "12px 16px" }}>{b.tour_types?.name ?? "—"}</td>
                         <td style={{ padding: "12px 16px" }}>{b.agents?.name ?? "—"}</td>
-                        <td style={{ padding: "12px 16px", color: "rgba(245,241,236,.6)", whiteSpace: "nowrap" }}>{fmtDate(b.start_time)} {fmtTime(b.start_time)}</td>
+                        <td style={{ padding: "12px 16px", color: "rgba(245,241,236,.6)", whiteSpace: "nowrap" }}>{fmtDate(b.starts_at)} {fmtTime(b.starts_at)}</td>
                         <td style={{ padding: "12px 16px" }}>
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                             <span style={{ width: 7, height: 7, borderRadius: "50%", background: statusColor(b.status) }} />
@@ -237,7 +238,7 @@ export function DashboardPage() {
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, lineHeight: 1.5 }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid var(--glass-border)" }}>
-                      {["Name", "Phone", "Email", "Source", "Status", "Date"].map((h) => (
+                      {["Name", "Phone", "Email", "Source", "Interest", "Date"].map((h) => (
                         <th key={h} style={{ textAlign: "left", padding: "10px 16px", fontWeight: 500, fontSize: 11, letterSpacing: ".1em", textTransform: "uppercase", color: "rgba(245,241,236,.4)" }}>{h}</th>
                       ))}
                     </tr>
@@ -245,14 +246,14 @@ export function DashboardPage() {
                   <tbody>
                     {leads.slice(0, 20).map((l) => (
                       <tr key={l.id} style={{ borderBottom: "1px solid rgba(201,169,110,.08)" }}>
-                        <td style={{ padding: "12px 16px" }}>{l.full_name}</td>
+                        <td style={{ padding: "12px 16px" }}>{l.first_name}{l.last_name ? " " + l.last_name : ""}</td>
                         <td style={{ padding: "12px 16px", color: "rgba(245,241,236,.6)" }}>{l.phone}</td>
                         <td style={{ padding: "12px 16px", color: "rgba(245,241,236,.6)" }}>{l.email ?? "—"}</td>
                         <td style={{ padding: "12px 16px" }}>{l.source ?? "direct"}</td>
                         <td style={{ padding: "12px 16px" }}>
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                            <span style={{ width: 7, height: 7, borderRadius: "50%", background: l.status === "new" ? "#C9A96E" : l.status === "qualified" ? "#4caf50" : "#888" }} />
-                            {l.status}
+                            <span style={{ width: 7, height: 7, borderRadius: "50%", background: l.interest_level === "hot" ? "#e53935" : l.interest_level === "warm" ? "#C9A96E" : "#4caf50" }} />
+                            {l.interest_level ?? "new"}
                           </span>
                         </td>
                         <td style={{ padding: "12px 16px", color: "rgba(245,241,236,.6)", whiteSpace: "nowrap" }}>{fmtDate(l.created_at)}</td>
