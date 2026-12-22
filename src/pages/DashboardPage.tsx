@@ -48,18 +48,21 @@ export function DashboardPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const since = new Date(Date.now() - range * 86400000).toISOString();
+    const now = new Date().toISOString();
+    const until = new Date(Date.now() + range * 86400000).toISOString();
+    const leadsSince = new Date(Date.now() - range * 86400000).toISOString();
 
     const [bRes, lRes] = await Promise.all([
       supabase
         .from("tour_bookings")
         .select("*,leads(*),tour_types(*),agents!tour_bookings_agent_id_fkey(*)")
-        .gte("created_at", since)
-        .order("created_at", { ascending: false }),
+        .gte("starts_at", now)
+        .lte("starts_at", until)
+        .order("starts_at", { ascending: true }),
       supabase
         .from("leads")
         .select("*")
-        .gte("created_at", since)
+        .gte("created_at", leadsSince)
         .order("created_at", { ascending: false }),
     ]);
 
