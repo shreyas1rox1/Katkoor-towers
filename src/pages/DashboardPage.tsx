@@ -53,7 +53,7 @@ export function DashboardPage() {
     const [bRes, lRes] = await Promise.all([
       supabase
         .from("tour_bookings")
-        .select("*,leads(*),tour_types(*),agents(*)")
+        .select("*,leads(*),tour_types(*),agents!tour_bookings_agent_id_fkey(*)")
         .gte("created_at", since)
         .order("created_at", { ascending: false }),
       supabase
